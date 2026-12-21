@@ -1,0 +1,35 @@
+-- 0004 Knowledge base expansion (Phase 5). Idempotent.
+ALTER TABLE kb_articles
+  ADD COLUMN IF NOT EXISTS featured TINYINT(1) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS view_count INT UNSIGNED NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS review_due_at DATE NULL,
+  ADD COLUMN IF NOT EXISTS reviewed_at DATETIME NULL,
+  ADD COLUMN IF NOT EXISTS reviewed_by INT UNSIGNED NULL,
+  ADD COLUMN IF NOT EXISTS expires_at DATE NULL,
+  ADD COLUMN IF NOT EXISTS is_sample TINYINT(1) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS sample_key VARCHAR(60) NULL;
+ALTER TABLE kb_articles ADD UNIQUE INDEX IF NOT EXISTS uq_kba_sample (sample_key);
+ALTER TABLE kb_articles ADD INDEX IF NOT EXISTS idx_kba_review (status, review_due_at);
+
+CREATE TABLE IF NOT EXISTS kb_attachments (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  article_id INT UNSIGNED NOT NULL,
+  original_name VARCHAR(190) NOT NULL,
+  stored_name VARCHAR(80) NOT NULL UNIQUE,
+  mime_type VARCHAR(100) NOT NULL,
+  size_bytes INT UNSIGNED NOT NULL,
+  uploaded_by INT UNSIGNED NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_kbatt_article (article_id),
+  CONSTRAINT fk_h5_att_article FOREIGN KEY (article_id) REFERENCES kb_articles(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS kb_search_log (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  term VARCHAR(120) NOT NULL,
+  result_count INT UNSIGNED NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_kbsl_zero (result_count, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT IGNORE INTO settings (`key`,`value`) VALUES ('kb_review_months','6');

@@ -1,0 +1,1 @@
+(function(){var b=document.getElementById('qr');if(!b||typeof qrcode==='undefined')return;var q=qrcode(0,'M');q.addData(b.dataset.text);q.make();b.innerHTML=q.createSvgTag(5,0);var s=b.querySelector('svg');if(s){s.style.width='160px';s.style.height='auto'}})();

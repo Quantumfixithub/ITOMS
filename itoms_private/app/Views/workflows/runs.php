@@ -1,0 +1,10 @@
+<?php $title = 'Workflow runs'; $mg = can('workflows.manage'); ?>
+<div class="pagehead"><div><h1>Workflow run history</h1><p class="muted">Every run is recorded once per record, so the same event never notifies twice. Failed runs can be retried up to <?= (int)\ITOMS\WorkflowService::RETRY_MAX ?> times.</p></div></div>
+<?php ob_start(); ?><?= f_select('Status', 'status', ['success' => 'Success', 'failed' => 'Failed', 'skipped' => 'Skipped'], $st, ['blank' => 'All']) ?><?= f_select('Workflow', 'workflow', $wfs, $wid ?: '', ['blank' => 'All']) ?><?php $filterFields = ob_get_clean(); ?>
+<form method="get" class="card filters"><?= $filterFields ?><button class="btn">Filter</button></form>
+<?php if (!$rows) { ?><div class="empty"><h3>No runs found</h3><p>Runs appear here after an enabled workflow fires.</p></div><?php } else { ?>
+<div class="card tablewrap"><table><thead><tr><th>When</th><th>Workflow</th><th>Record</th><th>Result</th><th>Detail</th><th>Tries</th><?php if ($mg) { ?><th></th><?php } ?></tr></thead><tbody>
+<?php foreach ($rows as $r) { ?><tr><td><?= e(fmt_dt($r['started_at'])) ?></td><td><?= e($r['name']) ?></td><td><?php if ($r['subject_type'] === 'ticket') { ?><a href="<?= e(url('/tickets/' . $r['subject_id'])) ?>">Ticket #<?= (int)$r['subject_id'] ?></a><?php } elseif ($r['subject_type'] === 'asset') { ?><a href="<?= e(url('/assets/' . $r['subject_id'])) ?>">Asset #<?= (int)$r['subject_id'] ?></a><?php } else { ?>Summary<?php } ?></td>
+<td><?= badge(ucfirst($r['status']), $r['status'] === 'success' ? 'ok' : ($r['status'] === 'failed' ? 'bad' : 'neutral')) ?></td><td class="small"><?= e((string)$r['message']) ?></td><td><?= (int)$r['attempts'] ?></td>
+<?php if ($mg) { ?><td><?php if ($r['status'] === 'failed' && (int)$r['attempts'] < \ITOMS\WorkflowService::RETRY_MAX) { ?><?= form_open('/admin/workflows/runs/' . $r['id'] . '/retry', 'class="inline"') ?><button class="btn sm">Retry</button></form><?php } ?></td><?php } ?></tr><?php } ?>
+</tbody></table></div><?= pager($pg) ?><?php } ?>

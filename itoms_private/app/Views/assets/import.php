@@ -1,0 +1,10 @@
+<?php $title = 'Import assets'; ?>
+<div class="pagehead"><div><h1>Import assets from CSV</h1><p class="muted">Nothing is saved until you review the check below and confirm.</p></div><a class="btn" href="<?= e(url('/assets/import/template')) ?>">Download template</a></div>
+<?php if (!$preview) { ?><div class="card formcard"><?= form_open('/assets/import/preview', 'enctype="multipart/form-data" class="stack"') ?>
+<p>Columns: <code>name</code> and <code>category</code> are required. Optional: serial_number, manufacturer, model, purchase_date (YYYY-MM-DD), purchase_cost, warranty_expiry, location, department, vendor, condition, notes. Category, location, department and vendor must already exist (matched by name). Up to <?= \ITOMS\LifecycleService::IMPORT_MAX ?> rows, 1 MB.</p>
+<label class="fld"><span>CSV file</span><input type="file" name="csv" accept=".csv" required></label><div><button class="btn primary">Check file</button></div></form></div>
+<?php } else { $ok = count($preview['rows']); $bad = count($preview['report']) - $ok; ?>
+<div class="card" style="margin-bottom:16px"><h2>Check result</h2><p><b><?= $ok ?></b> row<?= $ok === 1 ? '' : 's' ?> ready, <b><?= $bad ?></b> with problems<?= $bad ? ' (these will be skipped)' : '' ?>.</p>
+<?php if ($preview['ignored']) { ?><p class="muted small">Columns ignored: <?= e(implode(', ', $preview['ignored'])) ?>.</p><?php } ?>
+<div class="row"><?php if ($ok) { ?><?= form_open('/assets/import/commit', 'class="inline"') ?><input type="hidden" name="token" value="<?= e($preview['token']) ?>"><button class="btn primary">Import <?= $ok ?> asset<?= $ok === 1 ? '' : 's' ?></button></form><?php } ?> <?= form_open('/assets/import/cancel', 'class="inline"') ?><button class="btn">Start over</button></form></div></div>
+<div class="card tablewrap"><table><thead><tr><th>Line</th><th>Name</th><th>Result</th></tr></thead><tbody><?php foreach ($preview['report'] as [$line, $st, $msg, $name]) { ?><tr><td><?= (int)$line ?></td><td><?= e($name) ?></td><td><?= badge($st === 'ok' ? 'Ready' : 'Problem', $st === 'ok' ? 'ok' : 'bad') ?> <?= e($msg) ?></td></tr><?php } ?></tbody></table></div><?php } ?>

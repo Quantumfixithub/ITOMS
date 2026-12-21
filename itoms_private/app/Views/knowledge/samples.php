@@ -1,0 +1,6 @@
+<?php $title = 'Sample knowledge articles'; ?>
+<div class="pagehead"><div><h1>Sample knowledge articles</h1></div></div>
+<div class="split"><section class="card"><h2>What this does</h2><p>ITOMS ships with <b><?= (int)$c['available'] ?></b> starter articles covering computers, networks, email, software, security, printers, servers, employee procedures and technician procedures. They are generic how-tos, not your policies, and every one is labelled <i>Sample</i> in the app.</p>
+<p>Loading adds only the ones you do not already have, so it is safe to click more than once. Nothing you wrote yourself is touched.</p><p class="muted small">Currently loaded: <?= (int)$c['loaded'] ?> (<?= (int)$c['untouched'] ?> never edited).</p></section>
+<section class="card"><h2>Actions</h2><?= form_open('/admin/knowledge-samples/load', 'class="stack"') ?><button class="btn primary">Load sample articles</button></form>
+<?= form_open('/admin/knowledge-samples/remove', 'class="stack" data-confirm="Remove every sample article nobody has edited, rated or featured?"') ?><button class="btn">Remove untouched samples</button></form><p class="muted small">Removal skips any sample that was edited, rated or featured. See <a href="<?= e(url('/knowledge?sample=1')) ?>">all samples</a>.</p></section></div>

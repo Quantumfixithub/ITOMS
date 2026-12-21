@@ -1,0 +1,7 @@
+<?php $title = 'Request equipment'; $picked = array_map('intval', (array)($_SESSION['_old']['asset_ids'] ?? [])); ?>
+<div class="pagehead"><div><h1>Request equipment</h1><p class="muted">An IT manager approves requests, then a technician hands the equipment over.</p></div></div>
+<div class="card formcard"><?= form_open('/loans', 'id="loanForm"') ?><input type="hidden" name="client_uuid" value="<?= e(uuid4()) ?>">
+<div class="formgrid"><?= f_input('Needed from', 'needed_from', old('needed_from', gmdate('Y-m-d')), ['type' => 'date', 'required' => 1, 'attrs' => 'min="' . gmdate('Y-m-d') . '"']) ?><?= f_input('Return by', 'expected_return', old('expected_return'), ['type' => 'date', 'required' => 1, 'attrs' => 'min="' . gmdate('Y-m-d') . '"']) ?><?= f_text('Why do you need it?', 'reason', old('reason'), ['required' => 1, 'rows' => 3, 'class' => 'span2']) ?></div>
+<h2 style="margin-top:18px">Choose equipment</h2><?php if (!$items) { ?><p class="muted">No loanable equipment is registered yet.</p><?php } ?>
+<div class="grid3"><?php foreach ($items as $i) { $busy = $i['status'] ?? ''; ?><label class="card check" style="padding:10px 12px"><input type="checkbox" name="asset_ids[]" value="<?= (int)$i['id'] ?>"<?= in_array((int)$i['id'], $picked) ? ' checked' : '' ?>><span><b><?= e($i['name']) ?></b><br><small><?= e($i['category']) ?> · <?= e($i['asset_tag']) ?></small></span></label><?php } ?></div>
+<p><button class="btn primary">Send request</button> <a class="btn ghost" href="<?= e(url('/loans')) ?>">Cancel</a></p></form></div>

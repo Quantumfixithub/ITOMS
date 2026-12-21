@@ -1,0 +1,5 @@
+<?php $title = 'System settings'; ?>
+<div class="pagehead"><h1>System settings</h1></div>
+<div class="grid2"><section class="card"><h2>General</h2><?= form_open('/admin/settings', 'class="stack"') ?><?php foreach ($labels as $k => $l) { ?><?= f_input($l, $k, $vals[$k]) ?><?php } ?><div><button class="btn primary">Save</button></div></form></section>
+<section class="card"><h2>Email (SMTP)</h2><p><?= $mail['enabled'] ? badge('Configured', 'ok') . ' via ' . e($mail['host']) : badge('Not configured', 'warn') ?></p><p class="muted">SMTP credentials are kept in <code>config/local.php</code> on the server, never in the database. See docs/INSTALLATION.md to set them.</p><?= form_open('/admin/settings/test-mail') ?><button class="btn">Send test email to me</button></form>
+<h3 style="margin-top:16px">Recent delivery log</h3><ul class="list"><?php foreach ($logs as $l) { ?><li><span><?= e($l['subject']) ?><br><small><?= e($l['to_email']) ?> <?= e($l['error']) ?></small></span><?= badge($l['status'], $l['status'] === 'sent' ? 'ok' : ($l['status'] === 'failed' ? 'bad' : 'neutral')) ?></li><?php } ?></ul></section></div>

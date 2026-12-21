@@ -1,0 +1,4 @@
+<?php $title = 'Notifications'; ?>
+<div class="pagehead"><h1>Notifications</h1><?php if ($rows) { ?><form method="post" action="<?= e(url('/notifications/read')) ?>"><?= csrf_field() ?><button class="btn">Mark all as read</button></form><?php } ?></div>
+<?php if (!$rows) { ?><div class="empty"><h3>Nothing yet</h3><p>Ticket updates, approvals and alerts will show up here.</p></div><?php } else { ?>
+<div class="card"><ul class="list"><?php foreach ($rows as $n) { ?><li class="<?= $n['read_at'] ? '' : 'unread' ?>"><span><?php if ($n['link']) { ?><a href="<?= e(url($n['link'])) ?>"><b><?= e($n['title']) ?></b></a><?php } else { ?><b><?= e($n['title']) ?></b><?php } ?><br><span class="muted"><?= e($n['body']) ?></span></span><small class="muted"><?= e(time_ago($n['created_at'])) ?></small></li><?php } ?></ul></div><?php } ?>

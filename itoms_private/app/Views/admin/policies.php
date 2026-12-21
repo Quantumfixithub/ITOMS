@@ -1,0 +1,6 @@
+<?php $title = 'Policies'; ?>
+<div class="pagehead"><div><h1>Policies and housekeeping</h1></div></div>
+<div class="card formcard"><?= form_open('/admin/policies') ?><h2>Security</h2><div class="formgrid"><?php foreach (['pw_min_length', 'login_max_fails', 'login_lock_minutes'] as $k) { ?><?= f_input($spec[$k][2], $k, $vals[$k], ['type' => 'number', 'attrs' => 'min="' . $spec[$k][0] . '" max="' . $spec[$k][1] . '"']) ?><?php } ?></div>
+<h2>Workflow and retention</h2><p class="muted small">Housekeeping runs once a day when the first person signs in after midnight UTC (this host has no scheduler). Last run: <?= e($last ?: 'never') ?>.</p><div class="formgrid"><?php foreach (['auto_close_resolved_days', 'retention_notifications_days', 'retention_audit_days'] as $k) { ?><?= f_input($spec[$k][2], $k, $vals[$k], ['type' => 'number', 'class' => 'span2', 'attrs' => 'min="0" max="' . $spec[$k][1] . '"']) ?><?php } ?></div>
+<h2>Appearance</h2><div class="formgrid"><?= f_input('Brand colour (hex, optional)', 'brand_color', $brand, ['attrs' => 'maxlength="7" placeholder="#2358d6"']) ?></div><p><button class="btn primary">Save</button></p></form>
+<?= form_open('/admin/policies/run', 'class="inline"') ?><button class="btn" data-confirm="Run housekeeping now? Tickets past the auto-close limit will be closed.">Run housekeeping now</button></form></div>
